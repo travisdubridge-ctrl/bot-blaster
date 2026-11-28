@@ -349,7 +349,10 @@
     for (let i = G.snow.length - 1; i >= 0; i--) { const s = G.snow[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.vz -= 6 * dt * 2; s.z += s.vz * dt;
       const hitP = Math.hypot(s.x - G.px, s.y - G.py) < .45 && Math.abs(s.z - (G.jz + .45)) < .55;
       if (hitP) { G.snow.splice(i, 1); hurt(s.dmg); G.booms.push({x: s.x, y: s.y, t: 0, snow: true, z: s.z}); SFX.play("splat"); say("SPLAT! Snowball to the face!", 3.5, "#cfeeff"); continue; }
-      if (s.z <= 0 || solid(s.x, s.y)) { G.snow.splice(i, 1); G.booms.push({x: s.x - s.vx * dt, y: s.y - s.vy * dt, t: 0, snow: true, z: Math.max(0, s.z)}); SFX.play("splat"); } }
+      if (s.z <= 0 || solid(s.x, s.y)) { G.snow.splice(i, 1); const bx = s.x - s.vx * dt, by = s.y - s.vy * dt; G.booms.push({x: bx, y: by, t: 0, snow: true, z: Math.max(0, s.z)}); SFX.play("splat");
+        // 2026-11-28: missed snowballs drop ammo every so often (always when you're running low) so you never have to run back through the level
+        const ammoOut = G.items.filter(it => it.drop).length;
+        if (ammoOut < 3 && !solid(bx, by) && inArena(Math.floor(bx), Math.floor(by)) && (G.ammo < 25 || Math.random() < .3)) G.items.push({x: bx, y: by, type: "ammo", drop: true}); } }
     for (let i = G.tracers.length - 1; i >= 0; i--) { const t = G.tracers[i], st = Math.hypot(t.vx, t.vy) * dt; t.x += t.vx * dt; t.y += t.vy * dt; t.left -= st;
       if (t.left <= 0) { G.tracers.splice(i, 1); G.booms.push({x: t.x, y: t.y, t: .24, z: .38, spark: true}); } }
     for (let i = G.booms.length - 1; i >= 0; i--) { G.booms[i].t += dt; if (G.booms[i].t > .45) G.booms.splice(i, 1); }
@@ -518,15 +521,14 @@
     const S = SC, fs = Math.round(Math.max(18, Math.min(40, S * 7.5))), B = G.boss, bossFight = B && B.awake && !B.dead;
     // messages: across the top, or (during the boss fight, so they never cover him) low on the screen
     if (!(G.dialog && G.dialog.top)) G.toasts.forEach((t, i) => { sctx.globalAlpha = Math.min(1, t.t * 6, (t.life - t.t) * 2);
-      const y = bossFight ? (VH - 22 - (G.toasts.length - 1 - i) * 13) * S : (14 + i * 13) * S; outlined(t.txt, screen.width / 2, y, fs, t.col); }); sctx.globalAlpha = 1;
+      const y = (14 + i * 13) * S; outlined(t.txt, screen.width / 2, y, fs, t.col); }); sctx.globalAlpha = 1;
     // jump / use hint, pulsing, near the top (under the messages)
     if (G.hint && !G.dialog && G.fall < 0) { const p = .75 + .25 * Math.sin(G.t * 6); sctx.globalAlpha = p; outlined(G.hint, screen.width / 2, (16 + G.toasts.length * 13) * S, Math.round(fs * 1.1), "#ffffff"); sctx.globalAlpha = 1; }
     // boss name and health bar sitting just above his head (never across his face); pinned to the top edge when his head is off screen
-    if (bossFight) {
-      let x = screen.width / 2, y = 22 * S, bw = 120 * S;
-      if (bossScr) { x = Math.max(70 * S, Math.min(screen.width - 70 * S, bossScr.x * S)); bw = Math.max(70 * S, Math.min(140 * S, bossScr.w * S)); y = Math.max(22 * S, bossScr.y * S - 5 * S); }
-      outlined(BOSS_NAME, x, y - 10 * S, Math.round(fs * .9), "#ff9a9a");
-      const bh = Math.max(8, 4 * S); sctx.fillStyle = "rgba(0,0,0,.85)"; sctx.fillRect(x - bw / 2 - 3, y - bh / 2 - 3, bw + 6, bh + 6);
+    if (bossFight && !G.dialog) {                        // name + health bar pinned at the bottom of the view, over the gun, so it never covers him
+      const x = screen.width / 2, bw = 180 * S, bh = Math.max(10, 6 * S), y = (VH - 10) * S;
+      outlined(BOSS_NAME, x, y - 11 * S, Math.round(fs * .95), "#ff9a9a");
+      sctx.fillStyle = "rgba(0,0,0,.85)"; sctx.fillRect(x - bw / 2 - 3, y - bh / 2 - 3, bw + 6, bh + 6);
       sctx.fillStyle = "#4a1020"; sctx.fillRect(x - bw / 2, y - bh / 2, bw, bh); sctx.fillStyle = B.angry ? "#ff3040" : "#ff7a3a"; sctx.fillRect(x - bw / 2, y - bh / 2, bw * B.hp / B.max, bh);
     }
     // talking: a dialog box with a portrait that bobs while the words type out
