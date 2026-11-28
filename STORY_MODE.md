@@ -7,7 +7,7 @@ Level 1, "The Freezer" (v2):
 - Two side rooms with more enemies: the east one holds the Scatter Blaster, the north one the Rapid Zapper.
 - Jump gaps (Space) with an on-screen hint, plus a platform room. Falling in costs 10 health and puts you back at the edge.
 - Checkpoints.
-- Boss: GRUMPLE THE ICE GOBBLER, a yeti that throws snowballs, with his name and health bar above his head. Beating him opens the ice gate to Scrub-Zero's cage.
+- Boss: GWOMPA, a yeti that throws snowballs, with his name and health bar above his head. Beating him opens the ice gate to Scrub-Zero's cage.
 - Rescue dialog stays up until you click.
 - Music comes from the game's mp3s.
 

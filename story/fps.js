@@ -1,6 +1,6 @@
 /* Story Mode FPS (2026-11-28, v2): a Wolfenstein/Doom-style raycaster at 320x200 for the 16-bit look.
    Level "The Freezer": one linear path through doors and rooms, two side rooms (more enemies + a new gun each),
-   jump gaps and a platform room, then the boss GRUMPLE THE ICE GOBBLER guarding Scrub-Zero's cage.
+   jump gaps and a platform room, then the boss GWOMPA guarding Scrub-Zero's cage.
    Textures, sprites and sound effects are generated in code; music is the game's mp3s; helper sprites come from ../art16/.
    Text (messages, hints, the boss name, dialog) is drawn at full screen resolution so it stays sharp and readable. */
 (function () {
@@ -111,7 +111,7 @@
       D => { D(55, 16, 6, 6, "#1a1d24"); D(57, 17, 3, 3, "#ff4d6d"); D(56, 17, 1, 1, "#ffffff"); }),
     health: mk(32, 32, S => { S.RR(4, 10, 24, 18, 3, "#eaf2ff", {R: 5}); S.R(12, 7, 8, 4, "#c9d2e0"); }, D => { D(14, 13, 4, 12, "#e8304e"); D(10, 17, 12, 4, "#e8304e"); D(14, 13, 4, 1, "#ff8a9a"); }),
     ammo: mk(32, 32, S => { S.RR(9, 7, 14, 22, 3, "#5df2a4", {R: 4}); S.R(13, 4, 6, 4, "#c9d2e0"); }, D => { D(15, 11, 3, 5, "#1a3a2a"); D(13, 15, 5, 2, "#1a3a2a"); D(14, 17, 3, 5, "#1a3a2a"); D(11, 9, 1, 16, "#c8ffe0"); }),
-    /* GRUMPLE THE ICE GOBBLER: a shaggy ice-cream-factory yeti. Blue face, curly ram horns (one wearing a stolen cone), big underbite tusks, snowball in hand. */
+    /* GWOMPA: a shaggy ice-cream-factory yeti. Blue face, curly ram horns (one wearing a stolen cone), big underbite tusks, snowball in hand. */
     boss: mk(128, 128, S => {
       S.RR(34, 90, 24, 36, 9, FUR, {fur: true, tex: .5, R: 8}); S.RR(70, 90, 24, 36, 9, FUR, {fur: true, tex: .5, R: 8});
       S.E(46, 124, 15, 5, "#8aa0c0", {R: 3}); S.E(82, 124, 15, 5, "#8aa0c0", {R: 3});
@@ -264,7 +264,7 @@
     }
   }
   function nextLine() { const D = G.dialog; if (!D || D.t < .6) return; D.i++; D.t = 0; SFX.play("click"); if (D.i >= D.lines.length) { G.dialog = null; finish(true); } }
-  const BOSS_NAME = "GRUMPLE THE ICE GOBBLER";
+  const BOSS_NAME = "GWOMPA";
 
   /* ---------------- update ---------------- */
   function update(dt) {
