@@ -5,9 +5,12 @@ Status (2026-11-28): step 1 done, level 1 rebuilt (v2) after Travis's playtest. 
 Level 1, "The Freezer" (v2):
 - One linear path of rooms and doors.
 - Two side rooms with more enemies: the east one holds the Scatter Blaster, the north one the Rapid Zapper.
-- Jump gaps (Space) with an on-screen hint, plus a platform room. Falling in costs 10 health and puts you back at the edge.
+- Jump gaps (Space), every one doable with a normal jump. The hint near the top of the screen stops after 3 successful jumps. There's also a platform room. Falling in costs 10 health and puts you back at the edge.
 - Checkpoints.
-- Boss: GWOMPA, a yeti that throws snowballs, with his name and health bar above his head. Beating him opens the ice gate to Scrub-Zero's cage.
+- Extra lower freezer section. Yellow snow (frozen pee) near the end, where the hero says "Hmmmm... yellow snow. We are getting closer."
+- Dialog is old-school: words type out with a beep voice and the speaker's head bobs.
+- Every gun shot is visible as a flying bullet.
+- Boss: GWOMPA, a yeti that throws snowballs, with his name and health bar above his head, 180 HP. Beating him opens the ice gate to Scrub-Zero's cage.
 - Rescue dialog stays up until you click.
 - Music comes from the game's mp3s.
 
