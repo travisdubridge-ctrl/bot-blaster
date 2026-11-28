@@ -1,6 +1,15 @@
 # Story Mode plan
 
-Status (2026-11-28): step 1 done. The FPS prototype is playable at `story/fps.html` ("Story Mode: Preview" on the main menu). It's one test level, "The Freezer", where you rescue Scrub-Zero. The 16-bit helper sprites are in `art16/`. Endless mode is the live game in `index.html`.
+Status (2026-11-28): step 1 done, level 1 rebuilt (v2) after Travis's playtest. Playable at `story/fps.html` ("Story Mode: Preview" on the main menu). The 16-bit helper sprites are in `art16/`. Endless mode is the live game in `index.html`.
+
+Level 1, "The Freezer" (v2):
+- One linear path of rooms and doors.
+- Two side rooms with more enemies: the east one holds the Scatter Blaster, the north one the Rapid Zapper.
+- Jump gaps (Space) with an on-screen hint, plus a platform room. Falling in costs 10 health and puts you back at the edge.
+- Checkpoints.
+- Boss: GRUMPLE THE ICE GOBBLER, a yeti that throws snowballs, with his name and health bar above his head. Beating him opens the ice gate to Scrub-Zero's cage.
+- Rescue dialog stays up until you click.
+- Music comes from the game's mp3s.
 
 ## The loop
 
@@ -35,7 +44,8 @@ Each theme parodies the helper's source, but is "intellectually different": no c
 
 - **FPS engine:** `story/fps.js` is a Wolfenstein/Doom-style raycaster on canvas, plain JS with no libraries.
   - Renders at 320x200 with code-generated textures, sliding doors, distance fog, and billboard sprites.
-  - Two enemy types: drones and robot dogs. Health and ammo pickups.
+  - Two enemy types: drones and robot dogs (dogs drawn big so they sit at crosshair height), plus a boss. Health and ammo pickups, three guns.
+  - Text is drawn on the full-resolution screen canvas (not the 320x200 frame) so it stays sharp.
   - Doom-style HUD with the bot's face, plus a Tab map.
   - The level is an ASCII `MAP` at the top of the file.
   - Headless-test gotcha: pointer lock makes headless Chromium crawl, so stub out `requestPointerLock` in tests.
