@@ -1688,7 +1688,7 @@ $("m-shop").addEventListener("click", openShop);
 $("m-scores").addEventListener("click", () => showScores(null));
 /* ---------- music: shuffled playlist, a fresh random order every time through, never the same song twice in a row.
    Browsers only allow sound after a click or key press, so it starts on the first one. M = music on/off (remembered). ---------- */
-const SONGS = ["Brisk Platform Groove", "Coin Rush", "Mission Start", "Neon Alley Chase", "Pixel Dash", "Pixel Victory", "Pixelated Fury", "Quiet Takeover", "Sector 7 March"];
+const SONGS = ["Brisk Platform Groove", "Coin Rush", "Happy to Be Wrong", "Mission Start", "Neon Alley Chase", "Pixel Dash", "Pixel Victory", "Pixelated Fury", "Quiet Takeover", "Sector 7 March"];
 const music = new Audio(); music.volume = .45; let bag = [], lastSong = null, musicOn = true, musicStarted = false;
 try { musicOn = localStorage.getItem("bot-blaster-music") !== "off"; } catch (e) {}
 function nextSong() {
