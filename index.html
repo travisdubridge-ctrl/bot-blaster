@@ -330,7 +330,7 @@ function drawD(g, x, y, ang, sc) {                                             /
   g.restore();
 }
 /* Helper slots (2026-11-19): 1 helper at a time to start; every boss you beat adds a slot. */
-function slotFree(u) { if (helpersActive() < (game.slots || 1)) return true; if (!u.warned || u.t - u.warned > 2) { u.warned = u.t || .01; game.floats.push({x: u.x, y: u.y - 20, t: 0, txt: "Helper slots full (" + (game.slots || 1) + "). Beat a boss for more!"}); } return false; }
+function slotFree(u) { if (helpersActive() < (game.slots || 1)) return true; if (!u.warned && (game.slotWarns || 0) < 2) { u.warned = 1; game.slotWarns = (game.slotWarns || 0) + 1; game.floats.push({x: u.x, y: u.y - 20, t: 0, txt: "Helper slots full (" + (game.slots || 1) + "). Beat a boss for more!"}); } return false; }
 /* white goo splat where a slingshot shot lands */
 function splat(x, y) { game.splats.push({x, y, t: 0, r: [0, 1, 2, 3, 4, 5].map(() => [(Math.random() - .5) * 46, (Math.random() - .5) * 30, 5 + Math.random() * 9])}); for (let k = 0; k < 10; k++) { const a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 120; game.parts.push({x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, t: 0, life: .5, col: "#f4f4ee", sz: 4}); } }
 /* rare heart crate: +1 heart */
@@ -551,7 +551,7 @@ function drawBubble(g) {
 /* ---------- score + high scores (2026-11-19): points for crates and enemies; top 10 saved with the coins ---------- */
 const PTS = {box: 10, gold: 50, drone: 25, dancer: 15, dog: 40, boss: 300};
 const helperSecs = () => 60 + 2 * (wallet.helperLv || 0), helperPrice = lv => Math.round(100 * Math.pow(1.18, lv) / 10) * 10;   // each level = +2 s for every helper
-function addScore(n, x, y) { game.score = (game.score || 0) + n; if (x !== undefined) game.floats.push({x, y: y - 26, t: 0, txt: "+" + n + " pts"}); const e = $("ghud-score"); if (e) e.textContent = "Score " + game.score.toLocaleString(); }
+function addScore(n, x, y) { game.score = (game.score || 0) + n; const e = $("ghud-score"); if (e) e.textContent = "Score " + game.score.toLocaleString(); }
 function showScores(last) {
   const b = $("hs-body"); b.textContent = ""; const L = wallet.scores || [];
   $("hs-last").textContent = last ? "This round: " + last.s.toLocaleString() + " points, " + last.c + " coins, " + (last.k || 0) + " kills, " + (last.b || 0) + " bosses" + (L.length && L[0] === last ? "  NEW HIGH SCORE!" : "") : (L.length ? "Best: " + L[0].s.toLocaleString() + " points" : "No rounds yet. Click your robot to play.");
@@ -575,7 +575,7 @@ function drawSlotUps(g) {
 function hitEnemy(e) {
   if (!game.enemies.includes(e)) return;
   if (e.shield) { e.shake = .1; burst(e.x, e.y, "#7fe7ff", 3); return; }   // shielded bosses can't be hurt
-  if (e.frozen > 0 && !e.big) { e.hp = 1; burst(e.x, e.y, "#e8fbff", 18); burst(e.x, e.y, "#7fd3ff", 12); SFX.play("shatter"); if (Math.random() < .3) game.floats.push({x: e.x, y: e.y - 30, t: 0, txt: "SHATTER!"}); }   // frozen foes shatter in one hit
+  if (e.frozen > 0 && !e.big) { e.hp = 1; burst(e.x, e.y, "#e8fbff", 18); burst(e.x, e.y, "#7fd3ff", 12); SFX.play("shatter"); if (Math.random() < .3) chat({x: e.x, y: e.y - 30, t: 0, txt: "SHATTER!"}); }   // frozen foes shatter in one hit
   e.hp--; e.shake = .15; burst(e.x, e.y, "#b69cff", 4);
   if (e.hp > 0) { SFX.play("hit"); return; }
   SFX.play(e.big ? "boom" : "kill");
@@ -596,6 +596,7 @@ function hitEnemy(e) {
 const HELPERS = ["cheeks", "sirby", "plumbo", "sprintz", "burpo", "pimpachu", "kong", "stinion", "shellby", "scrub"];   // no limit on how many at once (2026-11-19), one of each kind
 function helperOut(k) { const G = game; return k === "cheeks" ? !!G.cheeks || G.cheekUps.length > 0 : k === "sirby" ? !!G.sirby || G.sirbyUps.length > 0 : G.allies.some(a => a.type === k) || G.allyUps.some(u => u.type === k); }
 function ringSpot(idx) { const G = game, n = Math.max(1, helpersActive()), a = -Math.PI / 2 + idx / n * Math.PI * 2; return {x: G.x + Math.cos(a) * 85, y: G.y + 14 + Math.sin(a) * 60}; }   // helpers wait in a circle around you
+function chat(f) { if (helpersActive() <= 1) game.floats.push(f); }   // 2026-11-28: helper one-liners only when there is one helper, so the screen isn't covered in words
 function helpersActive() { const G = game; return (G.cheeks ? 1 : 0) + (G.sirby ? 1 : 0) + G.allies.length; }
 function helperRoom() { const G = game; return 2 - helpersActive() - G.cheekUps.length - G.sirbyUps.length - G.allyUps.length; }
 function dropHelper(x, y) {
@@ -643,7 +644,7 @@ function updateCheeks(dt) {
     } else if (L.t > .7) L.ph = "done";
   }
   if (C.twerk > 0) { C.twerk = Math.max(0, C.twerk - dt); C.face = -1; }                                   // bent over, bum in the air (can't shoot meanwhile)
-  else if (!C.lz) { C.idle = (C.idle || 0) + dt; if (C.idle > 2.5 + Math.random() * 2.5) { C.twerk = 2.2; C.idle = 0; G.floats.push({x: C.x, y: C.y - 50, t: 0, txt: ["twerk!", "shake it!", "clap those cheeks!", "booty break!"][Math.floor(Math.random() * 4)]}); SFX.play("twerk"); } }   // twerks every few seconds, even mid-fight (2026-11-25)
+  else if (!C.lz) { C.idle = (C.idle || 0) + dt; if (C.idle > 2.5 + Math.random() * 2.5) { C.twerk = 2.2; C.idle = 0; chat({x: C.x, y: C.y - 50, t: 0, txt: ["twerk!", "shake it!", "clap those cheeks!", "booty break!"][Math.floor(Math.random() * 4)]}); SFX.play("twerk"); } }   // twerks every few seconds, even mid-fight (2026-11-25)
   C.cool -= dt;
   if (tg && C.cool <= 0 && !(C.twerk > 0) && !charging) { C.cool = .38; const a = Math.atan2(tg.y - (C.y + 4), tg.x - C.x); G.shots.push({x: C.x + Math.cos(a) * 22, y: C.y + 4 + Math.sin(a) * 22, vx: Math.cos(a) * 760, vy: Math.sin(a) * 760, t: 0, col: "#8fd14f", pow: 3}); C.flash = .06; SFX.play("shoot"); }
   C.flash = Math.max(0, (C.flash || 0) - dt);
@@ -684,7 +685,7 @@ function updateSirby(dt) {
     C.moving = false; const P = C.prey;
     if (P && G.enemies.includes(P)) { const mx = C.x + C.face * 14, my = C.y; P.x += (mx - P.x) * Math.min(1, dt * 7); P.y += (my - P.y) * Math.min(1, dt * 7); P.born = Math.max(.15, 1 - C.mt / .8);
       if (G.f % 2) G.parts.push({x: mx + C.face * (40 + Math.random() * 30), y: my + (Math.random() - .5) * 40, vx: -C.face * 260, vy: 0, t: 0, life: .2, col: "#eaf2ff", sz: 2}); }
-    if (C.mt > .8) { if (P && G.enemies.includes(P)) { P.sucked = false; P.hp = 1; P.born = 1; hitEnemy(P); } C.prey = null; C.mode = "full"; C.mt = 0; C.ammo = 3; G.floats.push({x: C.x, y: C.y - 30, t: 0, txt: "gulp!"}); }
+    if (C.mt > .8) { if (P && G.enemies.includes(P)) { P.sucked = false; P.hp = 1; P.born = 1; hitEnemy(P); } C.prey = null; C.mode = "full"; C.mt = 0; C.ammo = 3; chat({x: C.x, y: C.y - 30, t: 0, txt: "gulp!"}); }
   } else if (C.mode === "full") {                                              // swallowed: needs to go; wait for the next enemy
     C.cool -= dt; C.squeeze = Math.max(0, (C.squeeze || 0) - dt);
     if (C.ammo <= 0) { if (C.cool <= .4) C.mode = "hunt"; return; }          // out of turds: go inhale another one
@@ -693,7 +694,7 @@ function updateSirby(dt) {
     const d = Math.hypot(tg.x - C.x, tg.y - C.y); if (d > 420) goTo(tg.x, tg.y, 260); else C.moving = false;
     C.face = tg.x < C.x ? 1 : -1;                                              // turns his back to the target
     if (d <= 420 && C.cool <= 0 && C.ammo > 0) { C.cool = .75; C.ammo--; const a = Math.atan2(tg.y - C.y, tg.x - C.x), bx = C.x - C.face * 14, by = C.y + 6;
-      G.shots.push({x: bx, y: by, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, t: 0, col: "#7a4a24", turd: true, home: tg}); G.floats.push({x: C.x, y: C.y - 26, t: 0, txt: "plop"}); C.squeeze = .25; }
+      G.shots.push({x: bx, y: by, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, t: 0, col: "#7a4a24", turd: true, home: tg}); chat({x: C.x, y: C.y - 26, t: 0, txt: "plop"}); C.squeeze = .25; }
   }
 }
 function drawSirby(g) {
@@ -766,7 +767,7 @@ function updateAllies(dt) {
     A.cool -= dt;
     if (A.type === "plumbo") {
       goTo(hx + Math.sin(A.t * 2.3) * 8, hy + Math.cos(A.t * 1.7) * 4, 230);               // staggers
-      if (Math.random() < dt * .4) G.floats.push({x: A.x, y: A.y - 34, t: 0, txt: "hic!"});
+      if (Math.random() < dt * .4) chat({x: A.x, y: A.y - 34, t: 0, txt: "hic!"});
       const tg = targetsNear(A.x, A.y, 470, true)[0];
       if (tg) A.face = tg.x < A.x ? -1 : 1;
       if (tg && A.cool <= 0) { A.cool = 1.1; A.throwT = .25; G.bottles.push({x0: A.x, y0: A.y - 14, x1: tg.x, y1: tg.y, t: 0, dur: Math.max(.45, Math.hypot(tg.x - A.x, tg.y - A.y) / 520), tg}); }
@@ -776,7 +777,7 @@ function updateAllies(dt) {
       else if (A.mode === "dash") {
         const T = A.tg; if (!G.enemies.includes(T)) { A.mode = "back"; }
         else { const d = goTo(T.x, T.y, 950); if (G.f % 2) G.parts.push({x: A.x, y: A.y, vx: (Math.random() - .5) * 120, vy: -80 - Math.random() * 60, t: 0, life: .5, col: "#7fd3ff", sz: 3});
-          if (d < 22) { dmg(T, T.big ? 2 : 9); burst(A.x, A.y, "#7fd3ff", 14); G.floats.push({x: A.x, y: A.y - 26, t: 0, txt: "splash!"}); A.mode = "back"; A.cool = 1.1; } }
+          if (d < 22) { dmg(T, T.big ? 2 : 9); burst(A.x, A.y, "#7fd3ff", 14); chat({x: A.x, y: A.y - 26, t: 0, txt: "splash!"}); A.mode = "back"; A.cool = 1.1; } }
       } else { if (goTo(hx, hy, 700) < 30) A.mode = "follow"; }
       if (Math.random() < dt * 2) G.parts.push({x: A.x + (Math.random() - .5) * 20, y: A.y - 14, vx: (Math.random() - .5) * 90, vy: -120, t: 0, life: .45, col: "#7fd3ff", sz: 2});   // always sweating
     } else if (A.type === "pimpachu") {                                       // struts behind you with his cane, zaps drones into dancers
@@ -784,17 +785,17 @@ function updateAllies(dt) {
       const tg = targetsNear(A.x, A.y, 520, false).filter(e => !e.dancer)[0];
       if (tg) A.face = tg.x < A.x ? -1 : 1;
       if (tg && A.cool <= 0) { A.cool = 1.5; A.zapT = .3; G.bolts.push({pts: [[A.x + A.face * 10, A.y - 30], [tg.x, tg.y]], t: 0});
-        if (tg.big) { hitEnemy(tg); hitEnemy(tg); } else { tg.dancer = true; tg.hp = 1; G.floats.push({x: tg.x, y: tg.y - 36, t: 0, txt: "ooh la la!"}); } burst(tg.x, tg.y, "#ffd400", 10); }
+        if (tg.big) { hitEnemy(tg); hitEnemy(tg); } else { tg.dancer = true; tg.hp = 1; chat({x: tg.x, y: tg.y - 36, t: 0, txt: "ooh la la!"}); } burst(tg.x, tg.y, "#ffd400", 10); }
     } else if (A.type === "kong") {                                          // Dookie Kong: lobs a big dookie pile; it splats on the target and bursts into chunks that fly at the enemies around it
       goTo(hx, hy, 200); A.throwT = Math.max(0, (A.throwT || 0) - dt);
       const tg = targetsNear(A.x, A.y, 620, true)[0]; if (tg) A.face = tg.x < A.x ? -1 : 1;
-      if (tg && A.cool <= 0) { A.cool = 2; A.throwT = .35; G.barrels.push({x0: A.x, y0: A.y - 24, x1: tg.x, y1: tg.y, tg, t: 0, dur: Math.max(.45, Math.hypot(tg.x - A.x, tg.y - A.y) / 560)}); G.floats.push({x: A.x, y: A.y - 40, t: 0, txt: "OOK!"}); }
+      if (tg && A.cool <= 0) { A.cool = 2; A.throwT = .35; G.barrels.push({x0: A.x, y0: A.y - 24, x1: tg.x, y1: tg.y, tg, t: 0, dur: Math.max(.45, Math.hypot(tg.x - A.x, tg.y - A.y) / 560)}); chat({x: A.x, y: A.y - 40, t: 0, txt: "OOK!"}); }
     } else if (A.type === "scrub") {                                          // Scrub-Zero (2026-11-28): hurls an ice blast that freezes foes solid; shoot a frozen foe and it shatters
       A.castT = Math.max(0, (A.castT || 0) - dt);
       const foe = targetsNear(A.x, A.y, 460, false).filter(e => !(e.frozen > 0))[0];
       if (foe) { A.face = foe.x < A.x ? -1 : 1; goTo(hx, hy, 260);
         if (A.cool <= 0) { A.cool = 2.2; A.castT = .35; G.ices.push({x: A.x + A.face * 16, y: A.y - 6, tg: foe, t: 0}); SFX.play("freeze");
-          if (Math.random() < .5) G.floats.push({x: A.x, y: A.y - 34, t: 0, txt: ["CHILL!", "FREEZE!", "ICE TO MEET YOU", "brrr!", "GET OVER HERE... wait, wrong ninja"][Math.floor(Math.random() * 5)]}); } }
+          if (Math.random() < .5) chat({x: A.x, y: A.y - 34, t: 0, txt: ["CHILL!", "FREEZE!", "ICE TO MEET YOU", "brrr!", "GET OVER HERE... wait, wrong ninja"][Math.floor(Math.random() * 5)]}); } }
       else goTo(hx, hy, 260);
     } else if (A.type === "stinion") {                                        // Stinion: runs up to a drone, turns his back to it and farts on it
       A.fartT = Math.max(0, (A.fartT || 0) - dt);
@@ -802,37 +803,37 @@ function updateAllies(dt) {
       else { const foe = targetsNear(A.x, A.y, 560, false)[0];
         if (foe) { const side = foe.x < A.x ? 1 : -1, d = goTo(foe.x + side * 34, foe.y + 18, 300);
           if (d < 18 && A.cool <= 0) { A.cool = 1.6; A.fartT = .55; A.fside = side; A.face = side; G.clouds.push({x: foe.x, y: foe.y + 6, t: 0, hit: false, fart: true});
-            G.floats.push({x: A.x, y: A.y - 34, t: 0, txt: ["PFFFT!", "BRAAAP!", "toot!", "hee hee!", "PFRRRT!"][Math.floor(Math.random() * 5)]}); } }
+            chat({x: A.x, y: A.y - 34, t: 0, txt: ["PFFFT!", "BRAAAP!", "toot!", "hee hee!", "PFRRRT!"][Math.floor(Math.random() * 5)]}); } }
         else goTo(hx, hy, 280); }
     } else if (A.type === "shellby") {                                        // Ninja Shellby: shell-bowls through up to 4 drones, then comes back dizzy
       A.dizzy = Math.max(0, (A.dizzy || 0) - dt);
       if (A.mode === "follow") { goTo(hx + (A.dizzy > 0 ? Math.sin(A.t * 9) * 14 : 0), hy, 230); const tg = targetsNear(A.x, A.y, 540, false)[0];
-        if (tg && A.cool <= 0 && !(A.dizzy > 0)) { A.mode = "spin"; A.tg = tg; A.hits = []; A.st = 0; G.floats.push({x: A.x, y: A.y - 34, t: 0, txt: "HI-YAH!"}); } }
+        if (tg && A.cool <= 0 && !(A.dizzy > 0)) { A.mode = "spin"; A.tg = tg; A.hits = []; A.st = 0; chat({x: A.x, y: A.y - 34, t: 0, txt: "HI-YAH!"}); } }
       else if (A.mode === "spin") { A.st += dt;
         const next = () => { const nx = targetsNear(A.x, A.y, 420, false).filter(o => !A.hits.includes(o))[0]; if (nx && A.hits.length < 4 && A.st < 5) A.tg = nx; else A.mode = "back"; };
         if (!G.enemies.includes(A.tg)) next();
         else { const T = A.tg, d = goTo(T.x, T.y + 10, 820); if (G.f % 2) G.parts.push({x: A.x, y: A.y + 6, vx: (Math.random() - .5) * 80, vy: -40, t: 0, life: .35, col: "#e0a050", sz: 3});
-          if (d < 24) { dmg(T, T.big ? 2 : 4); A.hits.push(T); burst(A.x, A.y, "#c47a2c", 10); G.floats.push({x: A.x, y: A.y - 30, t: 0, txt: ["BONK!", "SHELL SHOCK!", "WHAP!", "COWABONK!"][A.hits.length - 1]}); next(); } } }
-      else if (goTo(hx, hy, 380) < 30) { A.mode = "follow"; A.cool = 5; A.dizzy = 2.6; G.floats.push({x: A.x, y: A.y - 34, t: 0, txt: "@_@ dizzy..."}); }
+          if (d < 24) { dmg(T, T.big ? 2 : 4); A.hits.push(T); burst(A.x, A.y, "#c47a2c", 10); chat({x: A.x, y: A.y - 30, t: 0, txt: ["BONK!", "SHELL SHOCK!", "WHAP!", "COWABONK!"][A.hits.length - 1]}); next(); } } }
+      else if (goTo(hx, hy, 380) < 30) { A.mode = "follow"; A.cool = 5; A.dizzy = 2.6; chat({x: A.x, y: A.y - 34, t: 0, txt: "@_@ dizzy..."}); }
     } else if (A.type === "burpo") {
       const box = G.boxes.slice().sort((a, b) => Math.hypot(a.x - A.x, a.y - A.y) - Math.hypot(b.x - A.x, b.y - A.y))[0];
       const foe = targetsNear(A.x, A.y, 600, false)[0];
       A.gas = Math.min(3, (A.gas || 0));
-      if (A.gas >= 1 && foe) { const d = goTo(foe.x, foe.y + 10, 240); if (d < 90 && A.cool <= 0) { A.cool = 1.4; A.gas--; G.clouds.push({x: A.x, y: A.y - 6, t: 0, hit: false}); G.floats.push({x: A.x, y: A.y - 30, t: 0, txt: "BUUURP"}); } }
-      else if (box && Math.hypot(box.x - A.x, box.y - A.y) < 700) { const d = goTo(box.x, box.y + 8, 260); if (d < 26 && A.cool <= 0) { A.cool = .6; A.chomp = .3; hitBox(box); if (!G.boxes.includes(box)) { A.gas = (A.gas || 0) + 1; G.floats.push({x: A.x, y: A.y - 26, t: 0, txt: "chomp"}); } } }
+      if (A.gas >= 1 && foe) { const d = goTo(foe.x, foe.y + 10, 240); if (d < 90 && A.cool <= 0) { A.cool = 1.4; A.gas--; G.clouds.push({x: A.x, y: A.y - 6, t: 0, hit: false}); chat({x: A.x, y: A.y - 30, t: 0, txt: "BUUURP"}); } }
+      else if (box && Math.hypot(box.x - A.x, box.y - A.y) < 700) { const d = goTo(box.x, box.y + 8, 260); if (d < 26 && A.cool <= 0) { A.cool = .6; A.chomp = .3; hitBox(box); if (!G.boxes.includes(box)) { A.gas = (A.gas || 0) + 1; chat({x: A.x, y: A.y - 26, t: 0, txt: "chomp"}); } } }
       else goTo(hx, hy, 260);
       A.chomp = Math.max(0, (A.chomp || 0) - dt);
     }
   }
   for (let i = G.bottles.length - 1; i >= 0; i--) {
     const b = G.bottles[i]; b.t += dt; if (b.tg && (G.enemies.includes(b.tg) || G.boxes.includes(b.tg))) { b.x1 += (b.tg.x - b.x1) * Math.min(1, dt * 4); b.y1 += (b.tg.y - b.y1) * Math.min(1, dt * 4); }
-    if (b.t >= b.dur) { G.bottles.splice(i, 1); burst(b.x1, b.y1, "#5fd68a", 10); burst(b.x1, b.y1, "#ffe08a", 6); G.floats.push({x: b.x1, y: b.y1 - 10, t: 0, txt: "smash!"});
+    if (b.t >= b.dur) { G.bottles.splice(i, 1); burst(b.x1, b.y1, "#5fd68a", 10); burst(b.x1, b.y1, "#ffe08a", 6); chat({x: b.x1, y: b.y1 - 10, t: 0, txt: "smash!"});
       targetsNear(b.x1, b.y1, 60, true).forEach((o, k) => dmg(o, k === 0 ? 2 : 1)); }
   }
   for (let i = G.barrels.length - 1; i >= 0; i--) { const b = G.barrels[i]; b.t += dt;
     if (b.tg && (G.enemies.includes(b.tg) || G.boxes.includes(b.tg))) { b.x1 += (b.tg.x - b.x1) * Math.min(1, dt * 4); b.y1 += (b.tg.y - b.y1) * Math.min(1, dt * 4); }
     if (b.t < b.dur) continue; G.barrels.splice(i, 1);
-    burst(b.x1, b.y1, "#6b3f1a", 22); burst(b.x1, b.y1, "#8b5a2b", 12); G.floats.push({x: b.x1, y: b.y1 - 20, t: 0, txt: "SPLAT!"}); G.splats.push({x: b.x1, y: b.y1, t: 0, brown: true, r: [0, 1, 2, 3, 4, 5, 6].map(() => [(Math.random() - .5) * 60, (Math.random() - .5) * 36, 6 + Math.random() * 10])});
+    burst(b.x1, b.y1, "#6b3f1a", 22); burst(b.x1, b.y1, "#8b5a2b", 12); chat({x: b.x1, y: b.y1 - 20, t: 0, txt: "SPLAT!"}); G.splats.push({x: b.x1, y: b.y1, t: 0, brown: true, r: [0, 1, 2, 3, 4, 5, 6].map(() => [(Math.random() - .5) * 60, (Math.random() - .5) * 36, 6 + Math.random() * 10])});
     const hit = targetsNear(b.x1, b.y1, 40, true)[0]; if (hit) dmg(hit, hit.big ? 3 : 4);
     targetsNear(b.x1, b.y1, 230, true).filter(o => o !== hit).slice(0, 5).forEach(o => G.chunks.push({x: b.x1, y: b.y1, tg: o, t: 0, spin: Math.random() * 6}));   // chunks fly at up to 5 enemies nearby
     for (let k = 0; k < 3; k++) { const a = Math.random() * Math.PI * 2; G.chunks.push({x: b.x1, y: b.y1, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, t: 0, spin: k}); } }   // plus a few that just fly off
@@ -1240,10 +1241,10 @@ function updatePet(dt) {
     if (!G.coins.includes(P.coin)) { P.mode = "follow"; P.coin = null; return; }
     if (mv(P.coin.x, P.coin.y, PET_SPEED[lookOf("commander").pet] || 150) < 14) { G.coins.splice(G.coins.indexOf(P.coin), 1); P.coin = null; P.mode = "return"; }
   } else if (P.mode === "return") {
-    if (mv(G.x - G.face * 30, G.y + 14, (PET_SPEED[lookOf("commander").pet] || 150) * 1.1) < 26) { P.mode = "follow"; wallet.carry++; G.round++; G.floats.push({x: G.px, y: G.py - 20, t: 0, txt: "+1"}); saveWallet(false); paintCoins(); }
+    if (mv(G.x - G.face * 30, G.y + 14, (PET_SPEED[lookOf("commander").pet] || 150) * 1.1) < 26) { P.mode = "follow"; wallet.carry++; G.round++; saveWallet(false); paintCoins(); }
   }
 }
-function grab(c) { SFX.play("coin"); wallet.carry++; game.round++; game.floats.push({x: c.x, y: c.y, t: 0, txt: "+1"}); saveWallet(false); paintCoins(); }
+function grab(c) { SFX.play("coin"); wallet.carry++; game.round++; saveWallet(false); paintCoins(); }
 function walkTo(tg, dt) {
   const G = game, dx = tg.x - G.x, dy = tg.y - G.y, d = Math.hypot(dx, dy);
   if (d <= 4) { G.x = tg.x; G.y = tg.y; G.moving = false; return true; }
@@ -1327,6 +1328,20 @@ function update(dt) {
   for (let i = G.booms.length - 1; i >= 0; i--) { G.booms[i].t += dt; if (G.booms[i].t > .45) G.booms.splice(i, 1); }
   if (G.parts.length > 450) G.parts.splice(0, G.parts.length - 450); if (G.flames.length > 260) G.flames.splice(0, G.flames.length - 260);   // keep it light on the browser
 }
+/* 2026-11-28: after a boss, once only Pimpachu's dancers are left, red arrows point the way to each one (at the screen edge if it's off screen, bobbing above it if not) */
+function drawDancerArrows(g, ir, sr) {
+  const G = game; if (G.wave !== "clear" || !G.enemies.length || !G.enemies.every(e => e.dancer)) return;
+  const m = 48, pulse = .75 + .25 * Math.sin(G.time * 8), cx = G.x + ir.left, cy = G.y + ir.top;
+  const arrow = (x, y, a, sz) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(sz, 0); g.lineTo(-sz * .7, -sz * .75); g.lineTo(-sz * .35, 0); g.lineTo(-sz * .7, sz * .75); g.closePath();
+    g.lineWidth = 4; g.strokeStyle = "rgba(0,0,0,.85)"; g.stroke(); g.fillStyle = "#ff2a3a"; g.fill(); g.restore(); };
+  g.globalAlpha = pulse;
+  G.enemies.forEach(e => { const sx = e.x + ir.left, sy = e.y - 30 + ir.top;
+    if (sx > sr.left + m && sx < sr.right - m && sy > sr.top + m && sy < sr.bottom - m) { arrow(sx, sy - 70 + Math.sin(G.time * 6) * 8, Math.PI / 2, 22); return; }
+    const a = Math.atan2(sy - cy, sx - cx), dx = Math.cos(a), dy = Math.sin(a);
+    const tx = dx > 0 ? (sr.right - m - cx) / dx : dx < 0 ? (sr.left + m - cx) / dx : 1e9, ty = dy > 0 ? (sr.bottom - m - cy) / dy : dy < 0 ? (sr.top + m - cy) / dy : 1e9, t = Math.min(tx, ty);
+    arrow(cx + dx * t, cy + dy * t, a, 26); });
+  g.globalAlpha = 1;
+}
 function render() {
   const G = game, g = gx, lk = lookOf("commander"), [c] = palFor(lk.color, "commander"), ir = innerRect(), sr = scroller.getBoundingClientRect();
   g.clearRect(0, 0, innerWidth, innerHeight);
@@ -1370,6 +1385,7 @@ function render() {
   const ffam = getComputedStyle(document.body).getPropertyValue("--display"); G.floats.forEach(p => { const L = p.life || 1.4; g.globalAlpha = Math.max(0, Math.min(1, (L - p.t) / .6)); const long = (p.txt || "").length > 6; g.font = "700 " + (long ? 22 : 18) + "px " + ffam;
     g.lineWidth = 4; g.strokeStyle = "rgba(0,0,0,.85)"; g.lineJoin = "round"; g.strokeText(p.txt || "+1", p.x, p.y - 14); g.fillStyle = "#ffc857"; g.fillText(p.txt || "+1", p.x, p.y - 14); }); g.globalAlpha = 1;
   g.restore();
+  drawDancerArrows(g, ir, sr);
   if (G.hurt > 0) { g.fillStyle = "rgba(255,77,109," + (G.hurt * .6).toFixed(2) + ")"; g.fillRect(sr.left, sr.top, sr.width, sr.height); }
   if (!G.ending) { g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); g.arc(mouse.x, mouse.y, 10, 0, Math.PI * 2); g.moveTo(mouse.x - 16, mouse.y); g.lineTo(mouse.x - 5, mouse.y); g.moveTo(mouse.x + 5, mouse.y); g.lineTo(mouse.x + 16, mouse.y); g.moveTo(mouse.x, mouse.y - 16); g.lineTo(mouse.x, mouse.y - 5); g.moveTo(mouse.x, mouse.y + 5); g.lineTo(mouse.x, mouse.y + 16); g.stroke(); }
 }
