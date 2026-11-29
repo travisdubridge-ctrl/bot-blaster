@@ -2,6 +2,14 @@
 
 Status (2026-11-28): step 1 done, level 1 rebuilt (v2) after Travis's playtest. Playable at `story/fps.html` ("Story Mode: Preview" on the main menu). The 16-bit helper sprites are in `art16/`. Endless mode is the live game in `index.html`.
 
+Level 2, "Sweet Dream Castle" (2026-11-28), rescue Sirby:
+- Sewer, then a robot factory, then a corridor with a poop pile ("It's poop. Let's continue on.").
+- Then a pastel dream land: sky, grass, candy walls, star bounce pads over a cloud gap, and waddle-bots.
+- Boss: KING DOUBLE DEE, a parody king (crown, purple robe, big pink tube top) who throws hammers. 220 HP.
+- Plays "Happy to Be Wrong" in dream land.
+
+The title screen picks the level. Progress is saved in localStorage key `bot-blaster-story`, separate from Endless. Levels are data in `LEVELS` in `story/fps.js`, and maps come from a generator script that checks reachability.
+
 Level 1, "The Freezer" (v2):
 - One linear path of rooms and doors.
 - Two side rooms with more enemies: the east one holds the Scatter Blaster, the north one the Rapid Zapper.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Story Mode: The Freezer</title>
+<title>Story Mode</title>
 <style>
   html, body { margin: 0; height: 100%; background: #05070d; overflow: hidden; color: #eaf2ff; font: 15px/1.5 system-ui, sans-serif; }
   #screen { position: fixed; inset: 0; margin: auto; image-rendering: pixelated; image-rendering: crisp-edges; cursor: crosshair; }
@@ -19,6 +19,8 @@
   .btn.alt { background: #1a2540; color: #eaf2ff; border: 1px solid #33415f; }
   a.btn { display: inline-block; text-decoration: none; }
   .stats { color: #c8d2ea; }
+  .levels { display: grid; gap: 6px; margin-top: 10px; }
+  .levels .btn { margin: 0; }
 </style>
 </head>
 <body>
@@ -26,7 +28,7 @@
 <div class="over" id="title">
   <div class="box">
     <h1>STORY MODE</h1>
-    <h2>Level 1: The Freezer. Beat the boss and rescue Scrub-Zero.</h2>
+    <h2>Beat each level's boss and rescue a helper.</h2>
     <ul>
       <li><kbd>W A S D</kbd> move &nbsp; <kbd>Shift</kbd> run</li>
       <li><kbd>Mouse</kbd> look (or <kbd>&larr;</kbd> <kbd>&rarr;</kbd> to turn)</li>
@@ -35,14 +37,14 @@
       <li><kbd>Tab</kbd> map &nbsp; <kbd>M</kbd> music &nbsp; <kbd>N</kbd> sound &nbsp; <kbd>Esc</kbd> free the mouse</li>
     </ul>
     <p class="stats">Side rooms hide new guns.</p>
-    <button class="btn" id="start">Click to start</button>
+    <div id="levels" class="levels"></div>
   </div>
 </div>
 <div class="over" id="dead" hidden>
   <div class="box"><h1>YOU GOT SCRAPPED</h1><p class="stats" id="dead-stats"></p><button class="btn" id="retry">Try again from checkpoint</button><button class="btn alt" id="restart">Restart level</button><a class="btn alt" href="../index.html">Back to the game</a></div>
 </div>
 <div class="over" id="won" hidden>
-  <div class="box"><h1>SCRUB-ZERO RESCUED!</h1><h2>Scrub-Zero joined your team!</h2><p class="stats" id="won-stats"></p><button class="btn" id="again">Play again</button><a class="btn alt" href="../index.html">Back to the game</a></div>
+  <div class="box"><h1 id="won-title">RESCUED!</h1><h2 id="won-sub"></h2><p class="stats" id="won-stats"></p><button class="btn" id="next">Next level</button><button class="btn alt" id="again">Play again</button><a class="btn alt" href="../index.html">Back to the game</a></div>
 </div>
 <script src="../art16/engine16.js"></script>
 <script src="../art16/helpers16.js"></script>
