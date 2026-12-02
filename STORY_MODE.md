@@ -2,16 +2,18 @@
 
 Status (2026-11-28): step 1 done, level 1 rebuilt (v2) after Travis's playtest. Playable at `story/fps.html` ("Story Mode: Preview" on the main menu). The 16-bit helper sprites are in `art16/`. Endless mode is the live game in `index.html`.
 
-Level 2, "Sweet Dream Castle" (rebuilt 2026-12-02 as a side-scrolling platformer), rescue Sirby. Page: `story/platform.html` + `story/platform.js`.
-- New direction (Travis, 2026-12-02): each story level is an "IP-different" take on a different popular game genre. Level 2 is a run-jump-shoot side-scroller where you eat knocked-out enemies to steal their power. Enemies, art and level layout are original; King Double Dee and Sirby are this game's own characters.
+Level 2, "Sweet Dream Castle" (side-scrolling platformer, v2 rework 2026-12-02 after Travis's playtest: "boss too much health, can't dodge the charge, powers lame, switching powers every 3 seconds, not fun"), rescue Sirby. Page: `story/platform.html` + `story/platform.js`.
+- Direction (Travis, 2026-12-02): each story level is an "IP-different" take on a different popular game genre. Enemies, art and layout are original; King Double Dee and Sirby are this game's own characters.
 - Controls: A/D move, Space/W jump (hold = higher), J/F/click shoot, E eat / free Sirby, Q spit the power out.
-- Knocked-out enemies become dizzy "snacks" for 8 s with a label: "Press E: EAT! for FIRE power".
-- Enemies and their powers: Gumgoon (gummy bear, no power, +15 HP), Sparkplug (ZAP: lightning hits everything in front), Flambe (FIRE: flamethrower), Frosty Pop (ICE: freezes, frozen enemies take double damage), Boomberry (BOMB: lobbed bombs), Saw Bun (SAW: boomerang buzzsaw), Cotton Bat (FLAP: 3 extra air jumps).
-- Sections: candy meadow with tutorial signs, cloud hops over a pit, a jelly bounce pad up to a high ledge plus candy thorns, a licorice cave with two pits, moving cloud platforms over a big pit, the castle yard, then the throne room. 4 checkpoints, candy-heart health pickups, falling in costs 20 HP.
-- Boss: KING DOUBLE DEE (260 HP): walks at you, throws hammers in arcs, jumps and ground-pounds (shockwaves along the floor: jump them), belly-charges across the room. At half health he's faster and throws 3 hammers. The door shuts behind you. Beat him, the gate opens, press E at the cage to free Sirby.
-- Music: Brisk Platform Groove (level), Pixelated Fury (boss), Happy to Be Wrong (after), Pixel Victory (win). Progress saved as done[2] in `bot-blaster-story`.
+- Most enemies just POP (stomp them or shoot them; confetti + points; chained stomps = combo bonus): Gumgoon (gummy bear), Jellybean (hopper), Thistle (spiky: can't be stomped, shoot it), Chocolate Chomp (charges when it sees you), Cotton Bat (flyer).
+- Only 4 enemies GLOW and carry a power, spaced out (one per section): Flambe = FIRE (flamethrower, burns cracked walls), Boomberry = BOMB (lobbed bombs, blow up cracked walls), Sparkplug = SPARK (electric burst all around you), Frosty Pop = ICE (freeze breath; frozen enemies become ice blocks you can stand on). Knock one out, it becomes a dizzy snack: "Press E: EAT! for FIRE power".
+- Sections: candy meadow (tutorial signs), cloud hops over a pit, hills with a jelly bounce pad to a gold-gumdrop cloud, thorns, and a cracked cookie vault (gold inside), licorice cave, then a SHOOTING STAR at the launch edge.
+- Shooting star: auto-scrolling shooter (WASD steer in all directions, J shoot) through a candy-cloud tunnel (floor/ceiling heights), bird lines and sine waves, jets, ground turrets, triple-shot orbs, then mini-boss GUMBALL BLIMP (gumball spreads, releases birds). Popping it drops you in the castle yard checkpoint. Dying on the star restarts the star.
+- Boss: KING DOUBLE DEE (150 HP): hammers in arcs, jump + ground-pound shockwaves (jump them or stand on the 2 clouds), and a BELLY SLIDE (warned by a wind-up; he's flat and low, jump over him). Stomp his head for 6 damage. Half health: faster, 3 hammers. Beat him, the gate opens, press E at the cage to free Sirby.
+- 3 gold gumdrops (cloud above the jelly pad, inside the cookie vault, cloud in the castle yard), score, 5 checkpoints, candy hearts (+30 HP), falling in costs 20 HP.
+- Music: Brisk Platform Groove (level), Pixel Dash (star), Pixelated Fury (boss), Happy to Be Wrong (after), Pixel Victory (win). Progress saved as done[2] in `bot-blaster-story`.
 - The old FPS version of level 2 was removed from `story/fps.js` (still in git history, commit 8e4b231). `fps.html`'s level picker links to the platformer, and `fps.html?level=2` redirects there.
-- Tests: headless Playwright playthrough (`window.__plat` test hooks). No pointer lock on this page.
+- Tests: headless Playwright playthrough (`window.__plat` test hooks).
 
 The title screen picks the level. Progress is saved in localStorage key `bot-blaster-story`, separate from Endless. Levels are data in `LEVELS` in `story/fps.js`, and maps come from a generator script that checks reachability.
 
