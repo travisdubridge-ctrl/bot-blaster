@@ -2,7 +2,7 @@
    Levels live in LEVELS (map, wall/floor themes, checkpoints, boss, helper, story beats). Each one: a linear path of rooms and doors,
    two side rooms (more enemies + a new gun each), jump gaps, then a boss guarding a caged helper.
      1 "The Freezer": boss GWOMPA (snowballs), rescue Scrub-Zero.
-     2 "Sweet Dream Castle": sewer -> factory -> a pastel dream land with star bounce pads; boss KING DOUBLE DEE (hammers), rescue Sirby.
+     2 "Sweet Dream Castle" is now a side-scrolling platformer in platform.html (2026-12-02); this file only links to it.
    Textures, sprites and sound effects are generated in code; music is the game's mp3s; helper sprites come from ../art16/.
    Text (messages, hints, the boss name, dialog) is drawn at full screen resolution so it stays sharp and readable. */
 (function () {
@@ -281,65 +281,6 @@
       helper: {key: "scrubzero", name: "SCRUB-ZERO", voice: 260, sfx: "ice", flash: "200,240,255",
         lines: ["About time, scrub. That big furball ate my lunch.", "I owe you one. I'm coming with you.", "Let's go freeze some bots into ice cubes."]}
     },
-    2: {
-      title: "Sweet Dream Castle", helperName: "Sirby",
-      map: [
-        "#########QQQQQQQQQQQQQQQQQQQQKKKKKKKKKKKKKKKKKKK",
-        "#########Q.a...............a.K.a......_........K",
-        "#########Q...................K........_.....w..K",
-        "#########Q...................K.....w.._........K",
-        "#####QQQQQ...................D........_......a.K",
-        "#####Q...Q...................K........_...w....K",
-        "#####Q.C.L........B..........K........_.e......K",
-        "#####Q...Q...................K........_.......hK",
-        "#####QQQQQ...................KKKKDKKKKKKKKKKKKKK",
-        "#########Q...................K.................K",
-        "#########Q...................K..e............e.K",
-        "#########Q...................K.a......w........K",
-        "#########Q.a...............h.K.................K",
-        "#########QQQQQQQQQQQQQQQQQQQQK_________________K",
-        "#############################K_________________K",
-        "#############################KJJJJJJJJJJJJJJJJJK",
-        "#############################K.................K",
-        "#############################Ka..w.........w...K",
-        "#############################K................hK",
-        "################SSSSSSSSSSS##KKKKKKKDKKKKKKKKKKK",
-        "################S........hS#########.###......a#",
-        "################S.g.....e.S#########.###.g...g.#",
-        "################S....2....S#########p###...3...#",
-        "################S...e.....S#########.###...e...#",
-        "################Sa......g.S#########.###.e.....#",
-        "################SSSSSDSSSSSSS#######D#######D###",
-        "SSSSSSSSSS######S...........S####......_.....a.#",
-        "S........S######S..........aS####......_..e....#",
-        "S......e.S######S...e.......S####...e.._.......#",
-        "S........SSSSSSSS...........S####......_.......#",
-        "S........D.._...D.....g.....D...D......_.......#",
-        "S...P....SSSSSSSS........g..S####....a._.......#",
-        "S........S######S...........S####......_....g..#",
-        "S........S######S......e....S####..h..._.g.....#",
-        "S.a......S######S.h.........S####......_.......#",
-        "SSSSSSSSSS######SSSSSSSSSSSSS###################"
-      ],
-      theme: (x, y) => y < 20 ? {floor: T.grass, ceil: T.sky, pit: T.skypit} : x < 29 ? {floor: T.sewerfloor, ceil: T.ceil, pit: T.sludge} : {floor: T.floor, ceil: T.ceil, pit: T.pit},
-      arena: [10, 1, 28, 12], bright: (x, y) => y < 20,
-      checkpoints: [
-        {x0: 17, y0: 26, x1: 27, y1: 34, px: 17.5, py: 30.5, ang: 0, name: "the sewer hall"},
-        {x0: 33, y0: 26, x1: 46, y1: 34, px: 33.5, py: 30.5, ang: 0, name: "the factory"},
-        {x0: 30, y0: 16, x1: 46, y1: 18, px: 36.5, py: 18.5, ang: -Math.PI / 2, name: "dream land"},
-        {x0: 10, y0: 1, x1: 28, y1: 12, px: 28.5, py: 4.5, ang: Math.PI, name: "the castle"}],
-      zones: [
-        {test: (x, y) => x >= 33 && y >= 26, say: ["A robot factory. Sirby must be past here somewhere."]},
-        {test: (x, y) => y < 20, say: ["Whoa... everything just got super cute.", "STAR PADS bounce you way up. Walk onto one!"], col: "#ffb8e0", song: "Happy to Be Wrong"},
-        {test: (x, y) => y < 8 && x >= 30, say: ["That castle up ahead... that's where Sirby is."], col: "#ffb8e0"}],
-      decals: {p: {sp: SP.poop, s: .3, talk: ["It's poop. Let's continue on."]}},
-      intro: ["KING DOUBLE DEE snatched Sirby. Go get him back!", "Doors open when you walk up to them."],
-      songs: {level: "Neon Alley Chase", boss: "Pixelated Fury", win: "Pixel Victory", dream: "Happy to Be Wrong"},
-      boss: {name: "KING DOUBLE DEE", sp: SP.kingdd, s: 1.6, hp: 220, proj: "hammer", roar: "roar",
-        intro: ["KING DOUBLE DEE!", "He throws hammers. Keep moving!"], down: ["KING DOUBLE DEE IS DOWN!", "The castle gate is open. Go free Sirby!"]},
-      helper: {key: "sirby", name: "SIRBY", voice: 720, sfx: "free", flash: "255,200,235",
-        lines: ["Hiyo! Hiyo!", "King Double Dee locked me up for eating his cake.", "...Okay, I ate ALL the cakes. Let's go suck up some bots!"]}
-    }
   };
   /* build the per-cell lookups for a level. CT: 0 floor, 1 wall, 2 door/gate, 3 pit, 4 cage. FT/CE/PT: floor/ceiling/pit texture. LIP: pit edges (hazard stripes). PAD: star pads. */
   function loadLevel(n) {
@@ -569,7 +510,7 @@
   function finish(won) {
     G.over = true; mouseDown = false; if (document.exitPointerLock) document.exitPointerLock();
     const st = `Kills ${G.kills} / ${G.total + 1} &middot; Time ${Math.floor(G.t / 60)}:${String(Math.floor(G.t % 60)).padStart(2, "0")} &middot; Health ${G.hp}%`;
-    if (won) { markDone(LN); $("won-title").textContent = L.helper.name + " RESCUED!"; $("won-sub").textContent = L.helperName + " joined your team!"; $("next").hidden = !LEVELS[LN + 1];
+    if (won) { markDone(LN); $("won-title").textContent = L.helper.name + " RESCUED!"; $("won-sub").textContent = L.helperName + " joined your team!"; $("next").hidden = !LEVELS[LN + 1] && !EXTRA[LN + 1];
       $("won-stats").innerHTML = st; $("won").hidden = false; } else { $("dead-stats").innerHTML = st; $("dead").hidden = false; MUS.stop(); }
   }
 
@@ -718,8 +659,12 @@
   const PROG_KEY = "bot-blaster-story";
   const prog = () => { try { return JSON.parse(localStorage.getItem(PROG_KEY)) || {done: {}}; } catch (e) { return {done: {}}; } };
   function markDone(n) { const p = prog(); p.done[n] = true; try { localStorage.setItem(PROG_KEY, JSON.stringify(p)); } catch (e) {} }
+  // levels that live on their own page (level 2 is a side-scroller)
+  const EXTRA = {2: {title: "Sweet Dream Castle", helperName: "Sirby", href: "platform.html"}};
   function paintLevels() { const p = prog(), box = $("levels"); if (!box) return; box.innerHTML = "";
-    Object.keys(LEVELS).forEach(k => { const b = document.createElement("button"); b.className = "btn" + (+k === LN ? "" : " alt"); b.type = "button";
+    Object.keys(EXTRA).forEach(k => { if (!LEVELS[k]) LEVELS[k] = null; });
+    Object.keys(LEVELS).forEach(k => { if (EXTRA[k]) { const a = document.createElement("a"); a.className = "btn alt"; a.href = EXTRA[k].href;
+        a.textContent = "Level " + k + ": " + EXTRA[k].title + " (rescue " + EXTRA[k].helperName + ")" + (p.done[k] ? " \u2713" : ""); box.appendChild(a); return; } const b = document.createElement("button"); b.className = "btn" + (+k === LN ? "" : " alt"); b.type = "button";
       b.textContent = "Level " + k + ": " + LEVELS[k].title + " (rescue " + LEVELS[k].helperName + ")" + (p.done[k] ? " \u2713" : ""); b.addEventListener("click", () => begin(+k)); box.appendChild(b); }); }
   function begin(n) { hideOverlays(); if (n) { loadLevel(n); history.replaceState(null, "", "?level=" + LN); } reset(); started = true; SFX.play("pick"); MUS.play(L.songs.level, true); lockMouse(); }
   /* back to the last checkpoint: same world (beaten enemies stay beaten), full health; the boss heals up and waits again */
@@ -730,7 +675,8 @@
     say("Back at the checkpoint. You got this!", 4, "#5df2a4"); MUS.play(c.py < 20 && L.songs.dream ? L.songs.dream : L.songs.level, true); lockMouse();
   }
   $("retry").addEventListener("click", fromCheckpoint); $("restart").addEventListener("click", () => begin()); $("again").addEventListener("click", () => begin());
-  $("next").addEventListener("click", () => begin(LN + 1));
+  $("next").addEventListener("click", () => { if (EXTRA[LN + 1]) location.href = EXTRA[LN + 1].href; else begin(LN + 1); });
+  { const want = +(new URLSearchParams(location.search).get("level")); if (EXTRA[want]) location.replace(EXTRA[want].href); }
   loadLevel(+(new URLSearchParams(location.search).get("level")) || 1); paintLevels(); reset(); requestAnimationFrame(loop);
   window.__fps = {get G() { return G; }, keys, begin, fromCheckpoint, use, jump, hurt: n => hurt(n), get MAP() { return MAP; }, get LN() { return LN; }};   // for automated tests
 })();

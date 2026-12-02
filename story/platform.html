@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story Mode - Sweet Dream Castle</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1a1030; overflow: hidden; color: #eaf2ff; font: 15px/1.5 system-ui, sans-serif; }
+  #screen { position: fixed; inset: 0; display: block; }
+  .over { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(20, 10, 40, .82); z-index: 5; }
+  .over[hidden] { display: none; }
+  .box { background: #24164a; border: 2px solid #ffb8e0; border-radius: 8px; padding: 26px 30px; width: min(92vw, 540px); text-align: center; }
+  .box h1 { margin: 0 0 4px; color: #ffb8e0; font-size: 1.8rem; letter-spacing: .03em; }
+  .box h2 { margin: 0 0 14px; color: #c8b8ee; font-size: 1.05rem; font-weight: 500; }
+  .box p { margin: 8px 0; }
+  .box ul { text-align: left; margin: 12px auto; padding-left: 20px; color: #e0d8f6; max-width: 420px; }
+  .box kbd { background: #1a2540; border: 1px solid #4a3f7f; border-radius: 3px; padding: 0 5px; font: inherit; color: #fff; }
+  .btn { background: #ffb8e0; color: #2a0a24; border: 0; border-radius: 4px; padding: 10px 18px; font: 700 1rem system-ui, sans-serif; cursor: pointer; margin: 6px; }
+  .btn.alt { background: #1a2540; color: #eaf2ff; border: 1px solid #4a3f7f; }
+  a.btn { display: inline-block; text-decoration: none; }
+  .stats { color: #e0d8f6; }
+</style>
+</head>
+<body>
+<canvas id="screen" aria-label="Story mode side-scrolling level"></canvas>
+<div class="over" id="title">
+  <div class="box">
+    <h1>SWEET DREAM CASTLE</h1>
+    <h2>Level 2: King Double Dee took Sirby. Go get him back!</h2>
+    <ul>
+      <li><kbd>A</kbd> <kbd>D</kbd> or <kbd>&larr;</kbd> <kbd>&rarr;</kbd> move</li>
+      <li><kbd>Space</kbd> / <kbd>W</kbd> / <kbd>&uarr;</kbd> jump (hold to jump higher)</li>
+      <li><kbd>J</kbd> / <kbd>F</kbd> / <kbd>Click</kbd> shoot</li>
+      <li><kbd>E</kbd> <b>EAT</b> a knocked-out enemy to steal its power</li>
+      <li><kbd>Q</kbd> spit the power out &nbsp; <kbd>M</kbd> music &nbsp; <kbd>N</kbd> sound</li>
+    </ul>
+    <button class="btn" id="start">Start</button>
+    <a class="btn alt" href="fps.html">Level 1</a>
+    <a class="btn alt" href="../index.html">Back to the game</a>
+  </div>
+</div>
+<div class="over" id="dead" hidden>
+  <div class="box"><h1>YOU GOT SCRAPPED</h1><p class="stats" id="dead-stats"></p><button class="btn" id="retry">Try again from checkpoint</button><button class="btn alt" id="restart">Restart level</button><a class="btn alt" href="../index.html">Back to the game</a></div>
+</div>
+<div class="over" id="won" hidden>
+  <div class="box"><h1>SIRBY RESCUED!</h1><h2>Sirby joined your team!</h2><p class="stats" id="won-stats"></p><button class="btn" id="again">Play again</button><a class="btn alt" href="fps.html">Story Mode levels</a><a class="btn alt" href="../index.html">Back to the game</a></div>
+</div>
+<script src="../art16/engine16.js"></script>
+<script src="../art16/helpers16.js"></script>
+<script src="platform.js"></script>
+</body>
+</html>

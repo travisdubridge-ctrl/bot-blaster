@@ -2,11 +2,16 @@
 
 Status (2026-11-28): step 1 done, level 1 rebuilt (v2) after Travis's playtest. Playable at `story/fps.html` ("Story Mode: Preview" on the main menu). The 16-bit helper sprites are in `art16/`. Endless mode is the live game in `index.html`.
 
-Level 2, "Sweet Dream Castle" (2026-11-28), rescue Sirby:
-- Sewer, then a robot factory, then a corridor with a poop pile ("It's poop. Let's continue on.").
-- Then a pastel dream land: sky, grass, candy walls, star bounce pads over a cloud gap, and waddle-bots.
-- Boss: KING DOUBLE DEE, a parody king (crown, purple robe, big pink tube top) who throws hammers. 220 HP.
-- Plays "Happy to Be Wrong" in dream land.
+Level 2, "Sweet Dream Castle" (rebuilt 2026-12-02 as a side-scrolling platformer), rescue Sirby. Page: `story/platform.html` + `story/platform.js`.
+- New direction (Travis, 2026-12-02): each story level is an "IP-different" take on a different popular game genre. Level 2 is a run-jump-shoot side-scroller where you eat knocked-out enemies to steal their power. Enemies, art and level layout are original; King Double Dee and Sirby are this game's own characters.
+- Controls: A/D move, Space/W jump (hold = higher), J/F/click shoot, E eat / free Sirby, Q spit the power out.
+- Knocked-out enemies become dizzy "snacks" for 8 s with a label: "Press E: EAT! for FIRE power".
+- Enemies and their powers: Gumgoon (gummy bear, no power, +15 HP), Sparkplug (ZAP: lightning hits everything in front), Flambe (FIRE: flamethrower), Frosty Pop (ICE: freezes, frozen enemies take double damage), Boomberry (BOMB: lobbed bombs), Saw Bun (SAW: boomerang buzzsaw), Cotton Bat (FLAP: 3 extra air jumps).
+- Sections: candy meadow with tutorial signs, cloud hops over a pit, a jelly bounce pad up to a high ledge plus candy thorns, a licorice cave with two pits, moving cloud platforms over a big pit, the castle yard, then the throne room. 4 checkpoints, candy-heart health pickups, falling in costs 20 HP.
+- Boss: KING DOUBLE DEE (260 HP): walks at you, throws hammers in arcs, jumps and ground-pounds (shockwaves along the floor: jump them), belly-charges across the room. At half health he's faster and throws 3 hammers. The door shuts behind you. Beat him, the gate opens, press E at the cage to free Sirby.
+- Music: Brisk Platform Groove (level), Pixelated Fury (boss), Happy to Be Wrong (after), Pixel Victory (win). Progress saved as done[2] in `bot-blaster-story`.
+- The old FPS version of level 2 was removed from `story/fps.js` (still in git history, commit 8e4b231). `fps.html`'s level picker links to the platformer, and `fps.html?level=2` redirects there.
+- Tests: headless Playwright playthrough (`window.__plat` test hooks). No pointer lock on this page.
 
 The title screen picks the level. Progress is saved in localStorage key `bot-blaster-story`, separate from Endless. Levels are data in `LEVELS` in `story/fps.js`, and maps come from a generator script that checks reachability.
 
