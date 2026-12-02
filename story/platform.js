@@ -172,10 +172,10 @@
     // A: candy meadow (tutorial)
     ground(0, 45); fill(26, 29, 11, 12, "#");
     // B: cloud hops over a pit
-    fill(48, 51, 11, 11, "="); fill(55, 58, 10, 10, "="); fill(62, 65, 11, 11, "="); fill(69, 72, 12, 12, "=");
+    fill(48, 53, 11, 11, "="); fill(57, 62, 10, 10, "="); fill(66, 70, 11, 11, "=");
     // C: hills. Jelly pad up to a gold gumdrop ledge; thorns on the low road; a cookie vault (cracked wall) with gold inside
     ground(73, 112); M[12][82] = "J"; fill(85, 95, 6, 6, "="); fill(88, 90, 12, 12, "^");
-    fill(105, 110, 8, 8, "B"); fill(110, 110, 9, 12, "B"); fill(105, 105, 9, 12, "X");
+    fill(105, 110, 8, 8, "B"); fill(110, 110, 9, 12, "X"); fill(105, 105, 9, 12, "X");
     // D: licorice cave: two pits, a little ledge
     ground(113, 150); fill(113, 150, 0, 4, "B"); fill(121, 124, 13, 16, "."); fill(134, 137, 13, 16, "."); fill(128, 130, 10, 10, "B");
     // E: the launch pad (a shooting star waits at the edge), then a big pit you can only cross by star
@@ -183,15 +183,15 @@
     // F: castle yard. Jelly pad to a gold gumdrop cloud.
     ground(179, 195); M[12][184] = "J"; fill(186, 190, 6, 6, "=");
     // G: King Double Dee's throne room (two clouds to dodge on)
-    ground(196, 231); fill(231, 231, 0, 12, "B"); fill(224, 224, 7, 12, "G"); fill(224, 231, 6, 6, "B"); fill(203, 206, 9, 9, "="); fill(214, 217, 9, 9, "=");
+    ground(196, 231); fill(231, 231, 0, 12, "B"); fill(224, 224, 7, 12, "G"); fill(224, 231, 6, 6, "B"); fill(202, 206, 8, 8, "="); fill(215, 219, 8, 8, "=");
   }
   // [tile x, type, row (walkers: the row they stand on; flyers: their height)]
   const ENEMY_LIST = [
     [13, "gumgoon"], [20, "gumgoon"], [24, "jellybean"], [34, "flambe"], [40, "cottonbat", 8], [43, "gumgoon"],
-    [53, "cottonbat", 6], [64, "cottonbat", 6],
+    [55, "cottonbat", 6], [68, "cottonbat", 7],
     [77, "gumgoon"], [80, "jellybean"], [92, "jellybean", 6], [97, "chomp"], [100, "boomberry"], [102, "gumgoon"],
-    [117, "thistle"], [126, "sparkplug"], [130, "jellybean"], [140, "cottonbat", 8], [145, "chomp"], [148, "gumgoon"],
-    [182, "frostypop"], [188, "gumgoon"], [192, "thistle"]
+    [117, "thistle"], [126, "frostypop"], [130, "jellybean"], [140, "cottonbat", 8], [145, "chomp"], [148, "gumgoon"],
+    [182, "sparkplug"], [188, "gumgoon"], [192, "thistle"]
   ];
   const SIGNS = [
     [3, ["A / D move, SPACE jump, J (or click) shoot."]],
@@ -201,10 +201,10 @@
     [153, ["A shooting star! Jump on it!"]],
     [194, ["KING DOUBLE DEE's throne room.", "Sirby is in there somewhere..."]]
   ];
-  const CHECKS = [3, 75, 115, 152, 181];
+  const CHECKS = [3, 43, 75, 115, 152, 181];
   const HEALTH = [[38, 12], [111, 12], [146, 12], [193, 12]];
   const GOLD = [[93, 5], [107, 11], [188, 5]];
-  const STAR_X = 156, ARENA = 199, GATE_X = 224, CAGE_X = 227, STAR_CHECK = 3, YARD_CHECK = 4;
+  const STAR_X = 156, ARENA = 199, GATE_X = 224, CAGE_X = 227, STAR_CHECK = 4, YARD_CHECK = 5;
 
   const tileAt = (tx, ty) => (tx < 0 || tx >= LW) ? "B" : (ty < 0 || ty >= LH ? "." : M[ty][tx]);
   const solidCh = c => c === "#" || c === "B" || c === "G" || c === "^" || c === "J" || c === "X";
@@ -244,8 +244,10 @@
     const prevBottom = o.y + h; o.y += o.vy * dt; s = hitsSolid(o.x, o.y, w, h);
     if (s) { if (o.vy > 0) { o.y = s.ty * T - h; out.ground = true; out.tile = s.c; } else if (o.vy < 0) { o.y = (s.ty + 1) * T; out.ceil = true; } o.vy = 0; }
     else if (o.vy >= 0) {
-      const bottom = o.y + h, ty = Math.floor(bottom / T), top = ty * T;
-      if (prevBottom <= top + .5 && bottom >= top) for (let tx = Math.floor(o.x / T); tx <= Math.floor((o.x + w - .01) / T); tx++) if (tileAt(tx, ty) === "=") { o.y = top - h; o.vy = 0; out.ground = true; out.tile = "="; break; }
+      const bottom = o.y + h;
+      // check every tile row crossed this frame, so a fast fall (or a slow PC) can't skip through a cloud
+      for (let ty = Math.floor(prevBottom / T); ty <= Math.floor(bottom / T) && !out.ground; ty++) { const top = ty * T;
+        if (prevBottom <= top + .5 && bottom >= top) for (let tx = Math.floor(o.x / T); tx <= Math.floor((o.x + w - .01) / T); tx++) if (tileAt(tx, ty) === "=") { o.y = top - h; o.vy = 0; out.ground = true; out.tile = "="; break; } }
       if (!out.ground && plats) for (const p of plats) { const b = p.box; if (o.x + w > b.x && o.x < b.x + b.w && prevBottom <= b.y + 1 && bottom >= b.y) { o.y = b.y - h; o.vy = 0; out.ground = true; out.plat = p; break; } }
     }
     return out;
@@ -253,7 +255,7 @@
   const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
   const pbox = () => ({x: G.x, y: G.y, w: PW, h: PH});
   const ebox = e => e.type === "cottonbat" ? {x: e.x + 6, y: e.y + 8, w: 20, h: 14} : {x: e.x + 7, y: e.y + 4, w: 18, h: 26};
-  const bbox = () => { const B = G.boss; return B.state === "slide" ? {x: B.x + 16, y: B.y + 128 - 38, w: 96, h: 38} : {x: B.x + 26, y: B.y + 30, w: 76, h: 96}; };
+  const bbox = () => { const B = G.boss; return B.state === "slide" ? {x: B.x + 16, y: B.y + 128 - 38, w: 96, h: 38} : {x: B.x + 26, y: B.y + 42, w: 76, h: 84}; };
 
   /* ---------------- input ---------------- */
   const down = k => keys[k];
@@ -358,8 +360,8 @@
     const want = G.x + PW / 2 - W * .42; G.cam += (want - G.cam) * Math.min(1, dt * 6); G.cam = clamp(G.cam, 0, LW * T - W);
     if (G.arena && !G.boss.dead) G.cam = clamp(G.cam, ARENA * T - 40, LW * T - W);
   }
-  function hurt(n) { if (G.over || G.inv > 0) return; G.hp -= n; G.inv = 1.2; G.shake = .25; SFX.play("hurt"); G.combo = 0;
-    if (G.mode === "plat") { G.vx = -G.dir * 130; if (G.vy > -100) G.vy = -230; }
+  function hurt(n, srcX) { if (G.over || G.inv > 0) return; G.hp -= n; G.inv = 1.2; G.shake = .25; SFX.play("hurt"); G.combo = 0;
+    if (G.mode === "plat") { const away = srcX === undefined ? -G.dir : (G.x + PW / 2 < srcX ? -1 : 1); G.vx = away * 200; if (G.vy > -100) G.vy = -300; }
     if (G.hp <= 0) { G.hp = 0; die(); } }
   function fellIn() { G.hp -= 20; SFX.play("fall"); if (G.hp <= 0) { G.hp = 0; die(); return; } toCheck(); say("Oops! Fell in. -20 HP", 4, "#ff8a9a"); }
   function toCheck() { const cx = CHECKS[G.check]; G.mode = "plat"; G.star = null; G.x = cx * T; G.y = 13 * T - PH - 2; G.vx = G.vy = 0; G.inv = 1.2; G.shots = []; G.eshots = []; G.eat = null; G.cam = clamp(G.x - W * .42, 0, LW * T - W); }
@@ -397,8 +399,8 @@
         if (G.vy > 0 && prevBottom <= eb.y + 8) {
           if (d.stomp) { G.combo++; SFX.play("stomp", G.combo); G.vy = (down(" ") || down("w") || down("arrowup")) ? -540 : -380; G.y = eb.y - PH; e.hp = 0; kill(e);
             if (G.combo > 1) { const bonus = 100 * G.combo; addScore(bonus, e.x + 16, e.y - 22, "#ffe04a"); popup(e.x + 16, e.y - 36, "COMBO x" + G.combo + "!", "#ff7ab8"); } }
-          else { hurt(12); popup(e.x + 16, e.y - 6, "OUCH! Spiky!", "#ff8a9a"); }
-        } else hurt(10);
+          else { hurt(12, e.x + 16); G.vy = -420; popup(e.x + 16, e.y - 6, "OUCH! Spiky! Shoot it!", "#ff8a9a"); }
+        } else hurt(10, e.x + 16);
       }
     });
   }
@@ -467,7 +469,7 @@
     const bb = bbox();
     if (overlap(pbox(), bb)) {
       if (B.state !== "slide" && G.vy > 0 && prevBottom <= bb.y + 12) { if (B.stompCd <= 0) { B.stompCd = .4; bossHit(6); SFX.play("stomp", 3); popup(px, bb.y - 10, "BOINK!", "#ff7ab8"); B.jiggle = .6; } G.vy = -520; G.y = bb.y - PH; }
-      else hurt(12);
+      else { const had = G.inv <= 0; hurt(12, B.x + 64); if (had && B.state === "walk") { B.state = "rest"; B.t = 0; } }
     }
   }
   function freeSirby() { G.freed = true; SFX.play("free");
